@@ -755,6 +755,10 @@ async def project_websocket(websocket: WebSocket, project_name: str):
     # Create orchestrator tracker for observability
     orchestrator_tracker = OrchestratorTracker()
 
+    # FORGE: Persistent event bridge
+    from .services.forge_bridge import ForgeBridge
+    forge_bridge = ForgeBridge(project_dir)
+
     async def on_output(line: str):
         """Handle agent output - broadcast to this WebSocket."""
         try:
@@ -792,6 +796,12 @@ async def project_websocket(websocket: WebSocket, project_name: str):
         except Exception:
             pass  # Connection may be closed
 
+    _original_on_output = on_output
+
+    async def on_output(line: str):
+        await _original_on_output(line)
+        await forge_bridge.process_line(line)
+
     async def on_status_change(status: str):
         """Handle status change - broadcast to this WebSocket."""
         try:
@@ -803,6 +813,7 @@ async def project_websocket(websocket: WebSocket, project_name: str):
             if status in ("stopped", "crashed"):
                 await agent_tracker.reset()
                 await orchestrator_tracker.reset()
+                forge_bridge.on_session_end()
         except Exception:
             pass  # Connection may be closed
 

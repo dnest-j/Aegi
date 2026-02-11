@@ -35,6 +35,7 @@ from .routers import (
     expand_project_router,
     features_router,
     filesystem_router,
+    forge_router,
     projects_router,
     schedules_router,
     settings_router,
@@ -94,8 +95,8 @@ async def lifespan(app: FastAPI):
 
 # Create FastAPI app
 app = FastAPI(
-    title="Autonomous Coding UI",
-    description="Web UI for the Autonomous Coding Agent",
+    title="Aegi",
+    description="Autonomous coding agent with FORGE governance",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -169,6 +170,7 @@ app.include_router(filesystem_router)
 app.include_router(assistant_chat_router)
 app.include_router(settings_router)
 app.include_router(terminal_router)
+app.include_router(forge_router)
 
 
 # ============================================================================

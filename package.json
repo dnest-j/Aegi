@@ -1,10 +1,10 @@
 {
-  "name": "autoforge-ai",
+  "name": "aegi",
   "version": "0.1.10",
   "description": "Autonomous coding agent with web UI - build complete apps with AI",
   "license": "AGPL-3.0",
   "bin": {
-    "autoforge": "./bin/autoforge.js"
+    "aegi": "./bin/autoforge.js"
   },
   "type": "module",
   "engines": {
