@@ -4,8 +4,12 @@ Security Hooks for Autonomous Coding Agent
 
 Pre-tool-use hooks that validate bash commands for security.
 Uses an allowlist approach - only explicitly permitted commands can run.
+
+FORGE Integration: Reads risk tier from .forge/state/runtime.json
+to apply tiered command restrictions (safe/elevated/critical).
 """
 
+import json
 import logging
 import os
 import re
@@ -21,6 +25,53 @@ logger = logging.getLogger(__name__)
 # Regex pattern for valid pkill process names (no regex metacharacters allowed)
 # Matches alphanumeric names with dots, underscores, and hyphens
 VALID_PROCESS_NAME_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+# ── FORGE Risk Tier Integration ─────────────────────────────────────────────
+# Reads .forge/state/runtime.json to determine current governance tier.
+# The tier restricts which commands are allowed beyond the base allowlist.
+
+def get_forge_risk_tier(project_dir: Optional[Path] = None) -> str:
+    """
+    Read the current FORGE risk tier from .forge/state/runtime.json.
+
+    Returns 'elevated' (default/no-op) if FORGE isn't configured,
+    so existing behavior is preserved when FORGE isn't active.
+    """
+    # Check env var first (set by FORGE hooks)
+    env_tier = os.environ.get("FORGE_RISK_TIER")
+    if env_tier in ("safe", "elevated", "critical"):
+        return env_tier
+
+    # Check project-local .forge/state/runtime.json
+    search_dirs = []
+    if project_dir:
+        search_dirs.append(project_dir / ".forge" / "state" / "runtime.json")
+    search_dirs.append(Path.cwd() / ".forge" / "state" / "runtime.json")
+
+    for state_file in search_dirs:
+        try:
+            if state_file.exists():
+                with open(state_file, "r") as f:
+                    state = json.load(f)
+                tier = state.get("risk_tier", "elevated")
+                if tier in ("safe", "elevated", "critical"):
+                    return tier
+        except (json.JSONDecodeError, IOError, OSError):
+            pass
+
+    return "elevated"  # Default: current AutoForge behavior unchanged
+
+
+# Commands restricted at SAFE tier (read-only mode)
+# These are allowed in elevated/critical but blocked in safe
+SAFE_TIER_RESTRICTED = {
+    "rm", "mv", "cp", "touch", "mkdir", "chmod",
+    "git push", "git merge", "git rebase", "git reset",
+    "npm publish", "npx", "pip install",
+    "docker run", "docker exec",
+}
+# ── End FORGE Risk Tier ─────────────────────────────────────────────────────
 
 # Allowed commands for development tasks
 # Minimal set needed for the autonomous coding demo
@@ -900,6 +951,15 @@ async def bash_security_hook(input_data, tool_use_id=None, context=None):
 
     # Get effective commands using hierarchy resolution
     allowed_commands, blocked_commands = get_effective_commands(project_dir)
+
+    # ── FORGE: Apply risk tier restrictions ──────────────────
+    risk_tier = get_forge_risk_tier(project_dir)
+    if risk_tier == "safe":
+        # SAFE tier: remove write/destructive commands from allowed set
+        allowed_commands -= SAFE_TIER_RESTRICTED
+        logger.info(f"FORGE: SAFE tier active — restricted {len(SAFE_TIER_RESTRICTED)} commands")
+    # ELEVATED = default behavior, CRITICAL = everything the base config allows
+    # ── End FORGE tier ───────────────────────────────────────
 
     # Get effective pkill processes (includes org/project config)
     pkill_processes = get_effective_pkill_processes(project_dir)

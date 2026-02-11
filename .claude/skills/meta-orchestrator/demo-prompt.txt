@@ -1,0 +1,51 @@
+SKILL: meta-orchestrator
+
+HOW TO USE:
+
+"Analyze this task and create an execution plan with the right skills and tools."
+
+EXAMPLE 1 — Complex Feature:
+
+"Build a complete lead-scoring feature for our real estate platform: database schema, API, frontend component, tests, and security review. Orchestrate this end-to-end."
+
+→ The orchestrator will:
+  1. Break the task into 5 subtasks
+  2. Create an architecture-prd → Supabase → implementation → testing → code-review-security pipeline
+  3. Execute each step with the right skill
+  4. Summarize results
+
+EXAMPLE 2 — Parallel Code Review:
+
+"Do a complete review of our codebase — security, performance, and test coverage simultaneously."
+
+→ The orchestrator will:
+  1. Activate an Agent Team with 3 teammates (Claude Code)
+  2. Let Security Reviewer, Performance Analyst, Test Engineer work in parallel
+  3. Consolidate and prioritize findings
+
+EXAMPLE 3 — Marketing + Design Workflow:
+
+"Create a complete LinkedIn campaign with strategy, 5 posts, and matching Canva designs."
+
+→ The orchestrator will:
+  1. marketing-strategist → Strategy & Hooks
+  2. linkedin-viral-post → 5 Posts
+  3. Canva MCP → Designs
+  4. Summarize everything
+
+EXAMPLE 4 — Skill Gap Detection:
+
+"Create an automated reporting system for our real estate investors."
+
+→ The orchestrator will:
+  1. Detect: No "investor-reporting" skill exists
+  2. Activate skill-creator → Generate new skill
+  3. Execute the task with the new skill
+  4. Inform user about the new skill
+
+WHAT YOU'LL GET:
+- Structured execution plan
+- Automatic skill activation
+- Multi-step workflow coordination
+- Optional: New skills generated on demand
+- Executive summary at the end
